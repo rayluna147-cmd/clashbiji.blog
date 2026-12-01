@@ -8,8 +8,9 @@
     "dev": "astro dev",
     "start": "astro dev",
     "check": "astro check",
-    "build": "astro build && pagefind --site dist --force-language zh",
+    "build": "astro build && pagefind --site dist --force-language zh && node scripts/indexnow/write-key-file.mjs",
     "build:astro": "astro build",
+    "indexnow": "node scripts/indexnow/submit-indexnow.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
