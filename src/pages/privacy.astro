@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { SITE } from '../data/site';
+import { breadcrumbSchema } from '../utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '隐私政策', url: '/privacy/' },
+];
+---
+
+<BaseLayout
+  title="隐私政策"
+  description="Clash 笔记（clashbiji.blog）隐私政策：说明本地主题偏好存储、静态站无账号收集原则及外部链接跳转说明。"
+  schemas={[breadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container static-page">
+    <Breadcrumb items={breadcrumbs} />
+    <article class="card static-card prose">
+      <h1>隐私政策</h1>
+      <p>最后更新日期：2026-12-01</p>
+      <p>
+        <strong>{SITE.name}（{SITE.url}）</strong> 重视访问者隐私。本站为纯静态生成的知识博客，不设立用户注册系统，不主动收集您的姓名、手机号或支付信息。
+      </p>
+
+      <h2>1. 浏览器本地存储</h2>
+      <p>
+        本站仅在您的浏览器 <code>localStorage</code> 中保存极少量界面偏好（例如亮色/暗色主题选择 <code>clashbiji-theme</code>），不会将该数据上传至任何服务器。
+      </p>
+
+      <h2>2. 站内搜索与日志</h2>
+      <p>
+        本站全文搜索由静态构建的 Pagefind 在您的浏览器本地执行，搜索关键词无需提交至自建后端数据库。网站托管于 Cloudflare 边缘网络，Cloudflare 可能会为安全防护与基础访问统计处理标准 HTTP 请求日志（如 IP、User-Agent 等）。
+      </p>
+
+      <h2>3. 外部链接与第三方服务</h2>
+      <p>
+        本站包含指向开源软件仓库、技术文档或第三方品牌网站的外部链接。您离开本站后，第三方网站的隐私保护政策由对应运营方负责，请您自行审慎阅读。
+      </p>
+
+      <h2>4. 联系我们</h2>
+      <p>
+        如对本隐私政策有疑问，请致信 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>。
+      </p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .static-page {
+    padding-top: 1.6rem;
+    padding-bottom: 3rem;
+  }
+  .static-card {
+    max-width: 860px;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .static-card h1 {
+    margin-top: 0;
+  }
+</style>

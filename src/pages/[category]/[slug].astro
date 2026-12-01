@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { getPublishedArticles, getRelatedArticles, getArticleSlug } from '../../utils/articles';
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles();
+
+  return articles.map((article) => {
+    const sameCategory = articles.filter((a) => a.data.category === article.data.category);
+    const idx = sameCategory.findIndex((a) => a.id === article.id);
+    return {
+      params: {
+        category: article.data.category,
+        slug: getArticleSlug(article),
+      },
+      props: {
+        article,
+        relatedArticles: getRelatedArticles(article, articles, 4),
+        prevArticle: idx > 0 ? sameCategory[idx - 1] : undefined,
+        nextArticle: idx < sameCategory.length - 1 ? sameCategory[idx + 1] : undefined,
+      },
+    };
+  });
+}
+
+const { article, relatedArticles, prevArticle, nextArticle } = Astro.props;
+const { Content, headings } = await render(article);
+---
+
+<ArticleLayout
+  article={article}
+  headings={headings}
+  relatedArticles={relatedArticles}
+  prevArticle={prevArticle}
+  nextArticle={nextArticle}
+>
+  <Content />
+</ArticleLayout>

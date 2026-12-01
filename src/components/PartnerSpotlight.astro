@@ -1,0 +1,106 @@
+---
+import { COMMERCIAL_CONFIG } from '../data/commercial';
+
+export interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const partner = COMMERCIAL_CONFIG.primaryPartner;
+const isExternal = partner.affiliateUrl.startsWith('http') && !partner.affiliateUrl.startsWith('https://clashbiji.blog');
+---
+
+{partner.enabled && (
+  <aside class={`spotlight card ${compact ? 'is-compact' : ''}`} aria-label="综合排名第一品牌推荐">
+    <div class="spotlight-body">
+      <div class="spotlight-top">
+        <span class="badge badge-accent">{partner.badgeText}</span>
+        {partner.promoCode && <span class="badge badge-success">优惠码：{partner.promoCode}</span>}
+        <span class="spotlight-date">核验：{partner.lastChecked}</span>
+      </div>
+      <h3 class="spotlight-title">{partner.headline}</h3>
+      <p class="spotlight-desc">{partner.summary}</p>
+      <p class="spotlight-disclosure">{COMMERCIAL_CONFIG.disclosureInline}</p>
+    </div>
+
+    <div class="spotlight-actions">
+      <a
+        href={partner.affiliateUrl}
+        class="btn btn-accent"
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'nofollow sponsored noopener' : undefined}
+      >
+        {partner.ctaText} &rarr;
+      </a>
+      <a href="/reviews/2026-airport-ranking-review/" class="btn btn-secondary">看 1–6 名完整测评</a>
+    </div>
+  </aside>
+)}
+
+<style>
+  .spotlight {
+    padding: 1.5rem;
+    border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+    background: linear-gradient(
+      135deg,
+      var(--color-surface) 0%,
+      color-mix(in srgb, var(--color-accent-soft) 35%, var(--color-surface)) 100%
+    );
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .spotlight.is-compact {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1.15rem;
+    gap: 1rem;
+  }
+
+  .spotlight-body {
+    flex: 1 1 380px;
+  }
+
+  .spotlight-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .spotlight-date {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+
+  .spotlight-title {
+    margin: 0 0 0.45rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .spotlight-desc {
+    margin: 0 0 0.6rem;
+    font-size: 0.92rem;
+    color: var(--color-text-body);
+    line-height: 1.65;
+  }
+
+  .spotlight-disclosure {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+
+  .spotlight-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    flex-shrink: 0;
+  }
+</style>

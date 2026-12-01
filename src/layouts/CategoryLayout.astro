@@ -1,0 +1,146 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import PartnerSpotlight from '../components/PartnerSpotlight.astro';
+import { CATEGORIES, type CategoryMeta } from '../data/categories';
+import { SITE } from '../data/site';
+import { breadcrumbSchema, itemListSchema } from '../utils/schema';
+import type { ArticleEntry } from '../utils/articles';
+import { getArticleUrl } from '../utils/articles';
+
+export interface Props {
+  category: CategoryMeta;
+  articles: ArticleEntry[];
+}
+
+const { category, articles } = Astro.props;
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: category.name, url: category.href },
+];
+
+const schemas = [
+  breadcrumbSchema(breadcrumbs),
+  itemListSchema({
+    name: `${category.name}专题文章列表`,
+    url: `${SITE.url}${category.href}`,
+    items: articles.map((a) => ({
+      name: a.data.title,
+      url: getArticleUrl(a),
+    })),
+  }),
+];
+
+const relatedCats = category.relatedCategories.map((slug) => CATEGORIES[slug]);
+---
+
+<BaseLayout
+  title={`${category.name}：${category.tagline}`}
+  description={category.description}
+  schemas={schemas}
+>
+  <div class="container cat-shell">
+    <Breadcrumb items={breadcrumbs} />
+
+    <header class="cat-hero card">
+      <span class="badge badge-brand">专题知识中心</span>
+      <h1>{category.name}</h1>
+      <p class="cat-desc">{category.description}</p>
+
+      <div class="cat-summary">
+        <strong>专题核心摘要：</strong>
+        <span>{category.quickSummary}</span>
+      </div>
+    </header>
+
+    <slot name="extra-top" />
+
+    <section class="section" aria-label={`${category.name}文章列表`}>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">本专题全部指南与文章（{articles.length} 篇）</h2>
+          <p class="section-subtitle">按最近更新时间排序，优先阅读标注“深度专题”的核心长文</p>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        {articles.map((article) => (
+          <ArticleCard article={article} showCategory={false} />
+        ))}
+      </div>
+    </section>
+
+    <PartnerSpotlight />
+
+    <section class="section" aria-label="相关知识专题">
+      <h2 class="section-title">延伸知识专题</h2>
+      <div class="grid-3" style="margin-top: 1.25rem;">
+        {relatedCats.map((rel) => (
+          <a href={rel.href} class="card card-hover rel-cat-card">
+            <h3>{rel.name} &rarr;</h3>
+            <p>{rel.tagline}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .cat-shell {
+    padding-top: 1.6rem;
+    padding-bottom: 2rem;
+  }
+
+  .cat-hero {
+    padding: clamp(1.5rem, 3vw, 2.3rem);
+    background: linear-gradient(
+      140deg,
+      var(--color-surface) 0%,
+      color-mix(in srgb, var(--color-brand-soft) 50%, var(--color-surface)) 100%
+    );
+  }
+
+  .cat-hero h1 {
+    margin: 0.75rem 0 0.65rem;
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .cat-desc {
+    margin: 0 0 1.25rem;
+    font-size: 1.02rem;
+    color: var(--color-text-body);
+    max-width: 78ch;
+  }
+
+  .cat-summary {
+    padding: 0.95rem 1.15rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-brand-border);
+    border-left: 4px solid var(--color-brand);
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+
+  .rel-cat-card {
+    padding: 1.25rem;
+    display: block;
+  }
+
+  .rel-cat-card h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.06rem;
+    color: var(--color-text);
+  }
+
+  .rel-cat-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--color-text-muted);
+  }
+</style>

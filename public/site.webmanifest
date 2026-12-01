@@ -1,0 +1,17 @@
+{
+  "name": "Clash 笔记 | clashbiji.blog",
+  "short_name": "Clash 笔记",
+  "description": "面向中文用户的机场代理与 Clash 客户端综合知识博客、教程中心与品牌资料库",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#0E7490",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+---
+import CategoryLayout from '../../layouts/CategoryLayout.astro';
+import { CATEGORIES } from '../../data/categories';
+import { getArticlesByCategory } from '../../utils/articles';
+
+const articles = await getArticlesByCategory('clash');
+---
+
+<CategoryLayout category={CATEGORIES.clash} articles={articles} />

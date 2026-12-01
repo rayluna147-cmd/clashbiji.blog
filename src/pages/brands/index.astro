@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import { BRANDS } from '../../data/brands';
+import { COMMERCIAL_CONFIG } from '../../data/commercial';
+import { SITE } from '../../data/site';
+import { breadcrumbSchema, itemListSchema } from '../../utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '品牌数据库', url: '/brands/' },
+];
+
+const schemas = [
+  breadcrumbSchema(breadcrumbs),
+  itemListSchema({
+    name: 'Clash 笔记机场品牌数据库',
+    url: `${SITE.url}/brands/`,
+    items: BRANDS.map((b) => ({ name: b.name, url: `/brands/${b.slug}/` })),
+  }),
+];
+---
+
+<BaseLayout
+  title="机场品牌数据库：线路、套餐、协议与客户端兼容性档案"
+  description="结构化整理各机场品牌的基础资料、套餐价格、流量周期、线路类型与 Clash/Mihomo 客户端兼容性，标注资料来源与更新日期。"
+  keywords={['机场品牌数据库', '机场导航', '机场套餐', '光速云', '机场资料']}
+  schemas={schemas}
+>
+  <div class="container page-shell">
+    <Breadcrumb items={breadcrumbs} />
+
+    <header class="page-hero card">
+      <span class="badge badge-brand">结构化资料库</span>
+      <h1>机场品牌数据库</h1>
+      <p>
+        不同于零散的博客评测，品牌数据库将每个品牌的套餐价格、计费周期、支持协议、线路类型与客户端兼容性进行标准化建档，方便快速查询与<a href="/compare/">横向对比</a>。
+      </p>
+      <div class="disclosure-note" style="margin-top: 1rem;">
+        {COMMERCIAL_CONFIG.disclosureInline} 标注“示例对照档案”的条目代表典型产品定价模型，后续可随核验持续扩充真实品牌。
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="grid-2">
+        {BRANDS.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 1.6rem;
+    padding-bottom: 2rem;
+  }
+
+  .page-hero {
+    padding: clamp(1.5rem, 3vw, 2.3rem);
+  }
+
+  .page-hero h1 {
+    margin: 0.7rem 0 0.65rem;
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    color: var(--color-text);
+  }
+
+  .page-hero p {
+    margin: 0;
+    color: var(--color-text-body);
+    max-width: 76ch;
+  }
+</style>

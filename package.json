@@ -1,0 +1,25 @@
+{
+  "name": "clashbiji-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clash 笔记 (clashbiji.blog) - 面向中文用户的机场代理与 Clash 客户端综合知识博客",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "check": "astro check",
+    "build": "astro build && pagefind --site dist --force-language zh",
+    "build:astro": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.6",
+    "astro": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "pagefind": "^1.6.0",
+    "typescript": "^5.8.0"
+  }
+}

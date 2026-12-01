@@ -1,0 +1,100 @@
+---
+import CategoryLayout from '../../layouts/CategoryLayout.astro';
+import { CATEGORIES } from '../../data/categories';
+import { CLIENTS } from '../../data/clients';
+import { getArticlesByCategory } from '../../utils/articles';
+
+const articles = await getArticlesByCategory('clients');
+const platforms = ['全部', 'Windows', 'macOS', 'Linux', 'Android', 'iOS'] as const;
+---
+
+<CategoryLayout category={CATEGORIES.clients} articles={articles}>
+  <section slot="extra-top" class="section" aria-label="全平台 Clash 客户端对比矩阵">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">全平台活跃维护客户端速查表</h2>
+        <p class="section-subtitle">按系统筛选，优先选择持续维护且支持 Mihomo / 新协议的客户端</p>
+      </div>
+      <div class="filter-bar" role="group" aria-label="按操作系统筛选客户端">
+        {platforms.map((p, idx) => (
+          <button type="button" class={`filter-btn ${idx === 0 ? 'is-active' : ''}`} data-platform={p}>
+            {p}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="clients-table">
+        <thead>
+          <tr>
+            <th>客户端名称</th>
+            <th>支持平台</th>
+            <th>核心内核</th>
+            <th>授权方式</th>
+            <th>适用人群与定位</th>
+            <th>教程入口</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CLIENTS.map((c) => (
+            <tr data-platforms={c.platforms.join(',')}>
+              <td>
+                <strong>{c.name}</strong>
+                <div style="font-size: 0.78rem; color: var(--color-success);">{c.maintenanceStatus}</div>
+              </td>
+              <td>{c.platforms.join(' / ')}</td>
+              <td><code>{c.kernel}</code></td>
+              <td>{c.license}</td>
+              <td>{c.recommendedFor}</td>
+              <td><a href={c.guideHref} class="btn btn-secondary" style="padding: 0.35rem 0.7rem; font-size: 0.82rem;">查看教程</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</CategoryLayout>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-btn {
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+  }
+
+  .filter-btn.is-active,
+  .filter-btn:hover {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: #fff;
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const rows = document.querySelectorAll<HTMLTableRowElement>('#clients-table tbody tr');
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      buttons.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const target = btn.dataset.platform ?? '全部';
+      rows.forEach((row) => {
+        const plats = (row.dataset.platforms ?? '').split(',');
+        row.hidden = target !== '全部' && !plats.includes(target);
+      });
+    });
+  });
+</script>

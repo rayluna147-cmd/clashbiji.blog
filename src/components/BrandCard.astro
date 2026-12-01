@@ -1,0 +1,164 @@
+---
+import type { BrandRecord } from '../data/brands';
+
+export interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const unitPrice = ((brand.startingPriceCny / brand.monthlyTrafficGb) * 100).toFixed(1);
+---
+
+<article class={`card card-hover brand-card ${brand.rank === 1 ? 'is-primary' : ''}`}>
+  <div class="brand-card-head">
+    <div>
+      <div class="brand-badges">
+        <span class={`badge ${brand.rank <= 2 ? 'badge-accent' : 'badge-brand'}`}>排名 No.{brand.rank}</span>
+        <span class="badge badge-brand">{brand.lineType}</span>
+        <span class="badge badge-success">优惠码：{brand.promoCode}</span>
+      </div>
+      <h3 class="brand-name">
+        <a href={`/brands/${brand.slug}/`}>
+          {brand.name}
+          <small>{brand.enName}</small>
+        </a>
+      </h3>
+    </div>
+    <div class="brand-price">
+      <span class="price-val">¥{brand.startingPriceCny}</span>
+      <span class="price-unit">/月（折前）</span>
+      <div class="price-traffic">{brand.monthlyTrafficGb}G/月 · ¥{unitPrice}/100G</div>
+    </div>
+  </div>
+
+  <p class="brand-summary">{brand.summary}</p>
+
+  <div class="rank-reason">
+    <strong>排名理由：</strong>{brand.rankingReason}
+  </div>
+
+  <div class="brand-card-actions">
+    <a
+      href={brand.affiliateUrl}
+      class="btn btn-accent"
+      target="_blank"
+      rel="nofollow sponsored noopener"
+    >
+      前往官网（码：{brand.promoCode}）&rarr;
+    </a>
+    <a href={`/reviews/${brand.relatedReviewSlug}/`} class="btn btn-primary">深度测评</a>
+    <a href={`/brands/${brand.slug}/`} class="btn btn-secondary">详细档案</a>
+  </div>
+</article>
+
+<style>
+  .brand-card {
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    height: 100%;
+  }
+
+  .brand-card.is-primary {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent), var(--shadow-sm);
+  }
+
+  .brand-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .brand-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .brand-name {
+    margin: 0;
+    font-size: 1.22rem;
+    font-weight: 800;
+  }
+
+  .brand-name a {
+    color: var(--color-text);
+  }
+
+  .brand-name a:hover {
+    color: var(--color-brand);
+  }
+
+  .brand-name small {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    margin-left: 0.4rem;
+  }
+
+  .brand-price {
+    text-align: right;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-val {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--color-brand);
+  }
+
+  .price-unit {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+
+  .price-traffic {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    margin-top: 0.15rem;
+  }
+
+  .brand-summary {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-text-body);
+    line-height: 1.65;
+  }
+
+  .rank-reason {
+    padding: 0.75rem 0.9rem;
+    background: var(--color-surface-alt);
+    border-left: 3px solid var(--color-brand);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 0.84rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .rank-reason strong {
+    color: var(--color-text);
+  }
+
+  .brand-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding-top: 0.25rem;
+  }
+
+  .brand-card-actions .btn {
+    font-size: 0.85rem;
+    padding: 0.55rem 0.9rem;
+  }
+
+  .brand-card-actions .btn-accent {
+    flex: 1 1 180px;
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { SITE } from '../data/site';
+import { COMMERCIAL_CONFIG } from '../data/commercial';
+import { breadcrumbSchema } from '../utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '服务说明与推广披露', url: '/terms/' },
+];
+---
+
+<BaseLayout
+  title="服务说明与推广披露"
+  description="Clash 笔记（clashbiji.blog）服务条款、免责声明、独立第三方身份说明与合作伙伴推广佣金披露。"
+  schemas={[breadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container static-page">
+    <Breadcrumb items={breadcrumbs} />
+    <article class="card static-card prose">
+      <h1>服务说明与推广披露</h1>
+      <p>最后更新日期：2026-12-01</p>
+
+      <h2>1. 站点性质与免责声明</h2>
+      <p>
+        <strong>{SITE.name}（{SITE.domain}）</strong> 仅提供网络技术科普、客户端配置教程与公开资料整理。本站不出售、不搭建、不运维任何代理服务器或跨境专线服务。请访问者在所在国家及地区的法律法规允许范围内合理使用网络技术与软件工具。
+      </p>
+
+      <h2>2. 信息时效性说明</h2>
+      <p>
+        第三方客户端版本、代理协议细节以及机场品牌的套餐价格、流量规则可能随时变动。本站尽可能标明资料来源与最后更新时间，但不对第三方服务的可用性、持续性或价格变动承担担保责任。
+      </p>
+
+      <h2>3. 商业推广与返佣披露</h2>
+      <p>{COMMERCIAL_CONFIG.disclosureFull}</p>
+
+      <h2>4. 版权说明</h2>
+      <p>
+        本站原创文章、结构化表格与自绘架构图受著作权保护。如需转载，请保留原文标题与指向 <code>https://clashbiji.blog</code> 原文的规范链接。
+      </p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .static-page {
+    padding-top: 1.6rem;
+    padding-bottom: 3rem;
+  }
+  .static-card {
+    max-width: 860px;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .static-card h1 {
+    margin-top: 0;
+  }
+</style>

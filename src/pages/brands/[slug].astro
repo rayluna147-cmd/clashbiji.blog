@@ -1,0 +1,388 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { BRANDS, type BrandRecord } from '../../data/brands';
+import { COMMERCIAL_CONFIG } from '../../data/commercial';
+import { breadcrumbSchema } from '../../utils/schema';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '品牌数据库', url: '/brands/' },
+  { name: brand.name, url: `/brands/${brand.slug}/` },
+];
+
+const hasExternalAffiliate = Boolean(brand.affiliateUrl && brand.affiliateUrl.startsWith('http'));
+---
+
+<BaseLayout
+  title={`${brand.name}（${brand.enName}）品牌资料、套餐价格与线路分析`}
+  description={`${brand.name} 机场完整档案：${brand.tagline}。包含套餐价格表、流量周期、${brand.lineType}线路说明、客户端兼容性与更新记录。`}
+  keywords={[brand.name, brand.enName, '机场套餐', '机场线路', ...brand.tags]}
+  schemas={[breadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container brand-page">
+    <Breadcrumb items={breadcrumbs} />
+
+    <header class="brand-hero card">
+      <div class="brand-hero-main">
+        <div class="brand-hero-badges">
+          <span class={`badge ${brand.rank <= 2 ? 'badge-accent' : 'badge-brand'}`}>2026 综合排名 No.{brand.rank}</span>
+          <span class="badge badge-brand">{brand.lineType}</span>
+          <span class="badge badge-success">优惠码：{brand.promoCode}</span>
+        </div>
+        <h1>{brand.name} <small>{brand.enName}</small></h1>
+        <p class="brand-tagline">{brand.tagline}</p>
+        <p class="brand-summary">{brand.summary}</p>
+        <p class="disclosure-note" style="margin-top: 0.9rem;">
+          <strong>为什么排在第 {brand.rank} 名：</strong>{brand.rankingReason}
+        </p>
+      </div>
+
+      <div class="brand-hero-cta card" id="official-entry">
+        <div class="cta-price">
+          <span>折前月付 / 流量</span>
+          <strong>¥{brand.startingPriceCny}<small> / {brand.monthlyTrafficGb}G</small></strong>
+        </div>
+        <div class="cta-meta">
+          <div>专属优惠码：<code>{brand.promoCode}</code></div>
+          <div>资料更新：{brand.updatedDate}</div>
+        </div>
+        {hasExternalAffiliate ? (
+          <a
+            href={brand.affiliateUrl}
+            class="btn btn-accent"
+            target="_blank"
+            rel="nofollow sponsored noopener"
+          >
+            前往 {brand.name} 官网注册 &rarr;
+          </a>
+        ) : (
+          <div class="entry-placeholder">{brand.officialEntryNote}</div>
+        )}
+        <a href={`/reviews/${brand.relatedReviewSlug}/`} class="btn btn-primary">阅读 {brand.name} 5000 字深度测评</a>
+        <a href="/compare/" class="btn btn-secondary">与其他 5 家横向对比</a>
+      </div>
+    </header>
+
+    <div class="disclosure-note" style="margin: 1.5rem 0;">
+      {COMMERCIAL_CONFIG.disclosureFull}
+    </div>
+
+    <div class="brand-sections">
+      <section class="card panel">
+        <h2>基础资料与技术规格</h2>
+        <dl class="spec-grid">
+          <div><dt>线路类型</dt><dd>{brand.lineType}</dd></div>
+          <div><dt>支持协议</dt><dd>{brand.protocols.join('、')}</dd></div>
+          <div><dt>常用地区节点</dt><dd>{brand.regions.join('、')}</dd></div>
+          <div><dt>资料来源</dt><dd>{brand.dataSource}</dd></div>
+          <div><dt>AI 工具适配说明</dt><dd>{brand.aiFriendlyNote}</dd></div>
+          <div><dt>流媒体兼容说明</dt><dd>{brand.streamingNote}</dd></div>
+        </dl>
+      </section>
+
+      <section class="card panel">
+        <h2>套餐价格与流量周期</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>套餐名称</th>
+                <th>计费周期</th>
+                <th>流量额度</th>
+                <th>参考价格</th>
+                <th>设备说明</th>
+                <th>适用定位</th>
+              </tr>
+            </thead>
+            <tbody>
+              {brand.plans.map((p) => (
+                <tr>
+                  <td><strong>{p.name}</strong></td>
+                  <td>{p.billingCycle}</td>
+                  <td>{p.trafficGb} GB</td>
+                  <td><strong>¥{p.priceCny}</strong></td>
+                  <td>{p.deviceLimit}</td>
+                  <td>{p.highlight ? <span class="badge badge-brand">{p.highlight}</span> : '常规档位'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <h2>客户端兼容性矩阵</h2>
+        <div class="compat-grid">
+          <div class="compat-item">
+            <span>Clash Verge Rev (Win/Mac/Linux)</span>
+            <strong class={brand.clientsSupported.clashVergeRev ? 'ok' : 'no'}>
+              {brand.clientsSupported.clashVergeRev ? '支持' : '需转换'}
+            </strong>
+          </div>
+          <div class="compat-item">
+            <span>Clash Meta for Android</span>
+            <strong class={brand.clientsSupported.mihomoAndroid ? 'ok' : 'no'}>
+              {brand.clientsSupported.mihomoAndroid ? '支持' : '需转换'}
+            </strong>
+          </div>
+          <div class="compat-item">
+            <span>Shadowrocket (iOS)</span>
+            <strong class={brand.clientsSupported.shadowrocket ? 'ok' : 'no'}>
+              {brand.clientsSupported.shadowrocket ? '支持' : '需转换'}
+            </strong>
+          </div>
+          <div class="compat-item">
+            <span>Stash (iOS/macOS)</span>
+            <strong class={brand.clientsSupported.stash ? 'ok' : 'no'}>
+              {brand.clientsSupported.stash ? '支持' : '需转换'}
+            </strong>
+          </div>
+          <div class="compat-item">
+            <span>sing-box 生态</span>
+            <strong class={brand.clientsSupported.singBox ? 'ok' : 'no'}>
+              {brand.clientsSupported.singBox ? '支持' : '需转换'}
+            </strong>
+          </div>
+        </div>
+        <p style="margin-top: 1rem; font-size: 0.88rem; color: var(--color-text-muted);">
+          导入遇到困难？参考 <a href="/clients/clash-verge-rev/">Clash Verge Rev 教程</a> 或 <a href="/subscription/import-and-update/">订阅导入与更新指南</a>。
+        </p>
+      </section>
+
+      <div class="grid-2">
+        <section class="card panel">
+          <h2>主要特点</h2>
+          <ul class="bullet-list">
+            {brand.pros.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+
+        <section class="card panel">
+          <h2>使用前注意事项</h2>
+          <ul class="bullet-list warn-list">
+            {brand.cautions.map((item) => <li>{item}</li>)}
+          </ul>
+        </section>
+      </div>
+
+      <section class="card panel">
+        <h2>档案更新记录</h2>
+        <ul class="changelog-list">
+          {brand.changelog.map((c) => (
+            <li>
+              <time>{c.date}</time>
+              <span>{c.note}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .brand-page {
+    padding-top: 1.6rem;
+    padding-bottom: 2rem;
+  }
+
+  .brand-hero {
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  .brand-hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .brand-hero h1 {
+    margin: 0 0 0.45rem;
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    color: var(--color-text);
+  }
+
+  .brand-hero h1 small {
+    font-size: 1rem;
+    font-family: var(--font-mono);
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .brand-tagline {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+    color: var(--color-brand);
+  }
+
+  .brand-summary {
+    margin: 0;
+    color: var(--color-text-body);
+    line-height: 1.75;
+  }
+
+  .brand-hero-cta {
+    padding: 1.25rem;
+    background: var(--color-surface-alt);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .cta-price {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .cta-price strong {
+    font-size: 1.75rem;
+    color: var(--color-brand);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cta-price small {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .cta-meta {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .entry-placeholder {
+    padding: 0.7rem 0.85rem;
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+  }
+
+  .brand-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .panel {
+    padding: 1.5rem;
+  }
+
+  .panel h2 {
+    margin: 0 0 1.1rem;
+    font-size: 1.25rem;
+    color: var(--color-text);
+    padding-left: 0.7rem;
+    border-left: 4px solid var(--color-brand);
+  }
+
+  .spec-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .spec-grid > div {
+    padding: 0.85rem 1rem;
+    background: var(--color-surface-alt);
+    border-radius: var(--radius-sm);
+  }
+
+  .spec-grid dt {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .spec-grid dd {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .compat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .compat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: var(--color-surface-alt);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+  }
+
+  .compat-item .ok {
+    color: var(--color-success);
+  }
+
+  .compat-item .no {
+    color: var(--color-warning);
+  }
+
+  .bullet-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.94rem;
+  }
+
+  .changelog-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .changelog-list li {
+    display: flex;
+    gap: 0.9rem;
+  }
+
+  .changelog-list time {
+    font-family: var(--font-mono);
+    color: var(--color-brand);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 860px) {
+    .brand-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,70 @@
+---
+import { SITE } from '../data/site';
+import { buildCanonical, buildTitle } from '../utils/seo';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  type?: 'website' | 'article';
+  pubDate?: Date;
+  updatedDate?: Date;
+  keywords?: string[];
+  schemas?: (Record<string, unknown> | null)[];
+  includeSiteName?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonical,
+  noindex = false,
+  type = 'website',
+  pubDate,
+  updatedDate,
+  keywords = [],
+  schemas = [],
+  includeSiteName = true,
+} = Astro.props;
+
+const fullTitle = buildTitle(title, includeSiteName);
+const canonicalURL = buildCanonical(Astro.url.pathname, canonical);
+const robotsContent = noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1';
+const validSchemas = schemas.filter(Boolean);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="generator" content={Astro.generator} />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
+<meta name="robots" content={robotsContent} />
+<link rel="canonical" href={canonicalURL} />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS 订阅`} href={`${SITE.url}/rss.xml`} />
+<meta name="theme-color" content="#0E7490" />
+
+<!-- Open Graph -->
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+<meta property="og:type" content={type} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:image" content={`${SITE.url}${SITE.ogImage}`} />
+{type === 'article' && pubDate && <meta property="article:published_time" content={pubDate.toISOString()} />}
+{type === 'article' && updatedDate && <meta property="article:modified_time" content={updatedDate.toISOString()} />}
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={`${SITE.url}${SITE.ogImage}`} />
+
+<!-- JSON-LD Structured Data -->
+{validSchemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

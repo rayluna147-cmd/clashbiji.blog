@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { CATEGORY_LIST } from '../../data/categories';
+import { BRANDS } from '../../data/brands';
+import { getPublishedArticles, getArticleUrl } from '../../utils/articles';
+import { breadcrumbSchema } from '../../utils/schema';
+
+const allArticles = await getPublishedArticles();
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: 'HTML 网站地图', url: '/sitemap/' },
+];
+
+const corePages = [
+  { label: '首页', href: '/' },
+  { label: '2026 机场推荐中心', href: '/recommend/' },
+  { label: '机场品牌数据库', href: '/brands/' },
+  { label: '套餐与线路横向对比', href: '/compare/' },
+  { label: '站内搜索', href: '/search/' },
+  { label: '关于 Clash 笔记', href: '/about/' },
+  { label: '隐私政策', href: '/privacy/' },
+  { label: '服务说明与推广披露', href: '/terms/' },
+];
+---
+
+<BaseLayout
+  title="HTML 网站地图（全站页面索引）"
+  description="Clash 笔记（clashbiji.blog）完整 HTML 网站地图，汇集全站一级专题栏目、核心教程文章、品牌档案与合规页面链接。"
+  schemas={[breadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container map-page">
+    <Breadcrumb items={breadcrumbs} />
+
+    <header class="card map-hero">
+      <h1>HTML 网站地图</h1>
+      <p>
+        本页面列出 <strong>clashbiji.blog</strong> 全部公开可索引页面，方便读者快速定位所需教程，并与 <a href="/sitemap-index.xml">XML Sitemap</a> 保持一致。
+      </p>
+    </header>
+
+    <div class="map-grid">
+      <section class="card map-card">
+        <h2>核心功能与站点页面</h2>
+        <ul>
+          {corePages.map((p) => (
+            <li><a href={p.href}>{p.label}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="card map-card">
+        <h2>机场品牌数据库（{BRANDS.length}）</h2>
+        <ul>
+          {BRANDS.map((b) => (
+            <li><a href={`/brands/${b.slug}/`}>{b.name}（{b.enName}）— {b.lineType}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      {CATEGORY_LIST.map((cat) => {
+        const items = allArticles.filter((a) => a.data.category === cat.slug);
+        return (
+          <section class="card map-card">
+            <h2>
+              <a href={cat.href}>{cat.name}</a>（{items.length}）
+            </h2>
+            <ul>
+              {items.map((a) => (
+                <li><a href={getArticleUrl(a)}>{a.data.title}</a></li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .map-page {
+    padding-top: 1.6rem;
+    padding-bottom: 3rem;
+  }
+
+  .map-hero {
+    padding: 1.6rem 2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .map-hero h1 {
+    margin: 0 0 0.5rem;
+    color: var(--color-text);
+  }
+
+  .map-hero p {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .map-card {
+    padding: 1.35rem;
+  }
+
+  .map-card h2 {
+    margin: 0 0 0.85rem;
+    font-size: 1.1rem;
+    color: var(--color-text);
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .map-card ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+  }
+</style>

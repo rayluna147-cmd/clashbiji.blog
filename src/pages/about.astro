@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { SITE } from '../data/site';
+import { COMMERCIAL_CONFIG } from '../data/commercial';
+import { breadcrumbSchema } from '../utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '关于我们', url: '/about/' },
+];
+---
+
+<BaseLayout
+  title="关于 Clash 笔记（clashbiji.blog）"
+  description="了解 Clash 笔记的建站初心、内容编写规范、独立第三方定位与品牌资料核验原则。"
+  schemas={[breadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container static-page">
+    <Breadcrumb items={breadcrumbs} />
+    <article class="card static-card prose">
+      <h1>关于 {SITE.name}（{SITE.enName}）</h1>
+      <p>
+        <strong>{SITE.name}（{SITE.domain}）</strong> 是一个面向中文互联网用户的网络代理与 Clash 生态知识博客。我们的目标是把零散、过时且真假难辨的网络代理教程，沉淀为结构清晰、长期可查阅的知识库。
+      </p>
+
+      <h2>我们的核心内容方向</h2>
+      <ul>
+        <li><strong>新手入门与科学选型</strong>：用平实语言讲清机场、节点、订阅、流量倍率与线路差异，帮助新手避坑。</li>
+        <li><strong>Clash 与全平台客户端教程</strong>：聚焦仍在活跃维护的 Mihomo（Clash Meta）内核及 Clash Verge Rev 等现代客户端。</li>
+        <li><strong>网络技术与故障排查</strong>：拆解 Shadowsocks、VLESS、Trojan、Hysteria2 协议与 BGP/IEPL/IPLC 专线原理，提供可执行的排障清单。</li>
+        <li><strong>结构化品牌资料库</strong>：将套餐价格、计费周期与客户端兼容性独立建档，辅助理性对比。</li>
+      </ul>
+
+      <h2>独立性与透明度原则</h2>
+      <p>{COMMERCIAL_CONFIG.disclosureFull}</p>
+      <ul>
+        <li>本站<strong>不冒充</strong>任何机场服务商或开源客户端项目的官方网站。</li>
+        <li>对于尚未完成长期实测或来自公开整理的价格、线路资料，本站会明确标注资料来源与核验状态，绝不虚构跑分或测速结果。</li>
+        <li>本站会定期复核客户端版本与品牌基础档位信息，并在对应文章与档案中标明最后更新日期。</li>
+      </ul>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .static-page {
+    padding-top: 1.6rem;
+    padding-bottom: 3rem;
+  }
+  .static-card {
+    max-width: 860px;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .static-card h1 {
+    margin-top: 0;
+  }
+</style>

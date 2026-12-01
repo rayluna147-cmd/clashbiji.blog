@@ -1,0 +1,291 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { getPublishedArticles, getArticleUrl } from '../../utils/articles';
+import { CATEGORIES } from '../../data/categories';
+import { BRANDS } from '../../data/brands';
+
+const articles = await getPublishedArticles();
+const fallbackIndex = [
+  ...articles.map((a) => ({
+    title: a.data.title,
+    description: a.data.description,
+    url: getArticleUrl(a),
+    category: CATEGORIES[a.data.category].name,
+    keywords: [...a.data.tags, ...a.data.keywords].join(' '),
+  })),
+  ...BRANDS.map((b) => ({
+    title: `${b.name}（${b.enName}）品牌档案`,
+    description: b.summary,
+    url: `/brands/${b.slug}/`,
+    category: '品牌数据库',
+    keywords: [b.lineType, ...b.tags, ...b.protocols].join(' '),
+  })),
+];
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '站内搜索', url: '/search/' },
+];
+---
+
+<BaseLayout
+  title="站内全文搜索"
+  description="在 Clash 笔记站内快速搜索机场入门指南、Clash Verge Rev 教程、订阅配置、网络协议、故障排查与品牌资料。"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <div class="container search-page">
+    <Breadcrumb items={breadcrumbs} />
+
+    <header class="search-header card">
+      <h1>站内知识全文搜索</h1>
+      <p>输入关键词（如：Clash Verge Rev、IEPL、订阅更新失败、光速云、DNS、ChatGPT）实时检索全站文章与品牌档案。</p>
+      <div class="search-bar">
+        <label for="site-search-input" class="sr-only">输入搜索关键词</label>
+        <input
+          id="site-search-input"
+          type="search"
+          placeholder="请输入关键词..."
+          autocomplete="off"
+        />
+        <button type="button" id="site-search-clear" class="btn btn-secondary">清空</button>
+      </div>
+      <div class="search-hot-tags">
+        <span>热门搜索：</span>
+        {['Clash Verge Rev', '光年梯', '极连云', '订阅更新失败', 'IEPL', 'ChatGPT'].map((kw) => (
+          <button type="button" class="hot-tag" data-kw={kw}>{kw}</button>
+        ))}
+      </div>
+    </header>
+
+    <div id="search-status" class="search-status"></div>
+    <div id="search-results" class="search-results"></div>
+  </div>
+
+  <script id="fallback-search-data" type="application/json" set:html={JSON.stringify(fallbackIndex)} />
+</BaseLayout>
+
+<style>
+  .search-page {
+    padding-top: 1.6rem;
+    padding-bottom: 3rem;
+  }
+
+  .search-header {
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+  }
+
+  .search-header h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    color: var(--color-text);
+  }
+
+  .search-header p {
+    margin: 0 0 1.15rem;
+    color: var(--color-text-muted);
+  }
+
+  .search-bar {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .search-bar input {
+    flex: 1;
+    padding: 0.78rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 1rem;
+  }
+
+  .search-hot-tags {
+    margin-top: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    color: var(--color-text-muted);
+  }
+
+  .hot-tag {
+    padding: 0.22rem 0.65rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+    color: var(--color-text-body);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .hot-tag:hover {
+    border-color: var(--color-brand);
+    color: var(--color-brand);
+  }
+
+  .search-status {
+    margin: 1.25rem 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+  }
+
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  :global(.result-item) {
+    padding: 1.2rem 1.35rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  :global(.result-item h2) {
+    margin: 0.35rem 0 0.45rem;
+    font-size: 1.12rem;
+  }
+
+  :global(.result-item p) {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    line-height: 1.65;
+  }
+
+  :global(.result-item mark) {
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+</style>
+
+<script>
+  const input = document.getElementById('site-search-input') as HTMLInputElement | null;
+  const clearBtn = document.getElementById('site-search-clear');
+  const statusEl = document.getElementById('search-status');
+  const resultsEl = document.getElementById('search-results');
+  const fallbackRaw = document.getElementById('fallback-search-data')?.textContent ?? '[]';
+  const fallbackItems: {
+    title: string;
+    description: string;
+    url: string;
+    category: string;
+    keywords: string;
+  }[] = JSON.parse(fallbackRaw);
+
+  let pagefindApi: any = null;
+
+  async function loadPagefind() {
+    if (pagefindApi) return pagefindApi;
+    try {
+      const pfPath = '/pagefind/pagefind.js';
+      pagefindApi = await import(/* @vite-ignore */ pfPath);
+      await pagefindApi.init();
+      return pagefindApi;
+    } catch {
+      return null;
+    }
+  }
+
+  function escapeHtml(str: string) {
+    return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] || c));
+  }
+
+  async function runSearch(query: string) {
+    if (!statusEl || !resultsEl) return;
+    const q = query.trim();
+    if (!q) {
+      statusEl.textContent = `当前全站已索引 ${fallbackItems.length} 篇知识文章与品牌档案，请输入关键词开始检索。`;
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    const pf = await loadPagefind();
+    if (pf) {
+      const res = await pf.search(q);
+      const top = await Promise.all(res.results.slice(0, 20).map((r: any) => r.data()));
+      statusEl.textContent = `Pagefind 全文检索找到 ${res.results.length} 条与“${q}”相关的结果：`;
+      if (!top.length) {
+        resultsEl.innerHTML = '<div class="result-item"><p>未找到匹配结果，请尝试更简短的关键词（如 Clash、订阅、IEPL）。</p></div>';
+        return;
+      }
+      resultsEl.innerHTML = top
+        .map(
+          (item: any) => `
+          <article class="result-item">
+            <span class="badge badge-brand">站内结果</span>
+            <h2><a href="${escapeHtml(item.url)}">${escapeHtml(item.meta?.title || item.url)}</a></h2>
+            <p>${item.excerpt || ''}</p>
+          </article>
+        `
+        )
+        .join('');
+      return;
+    }
+
+    // Fallback instant local search (useful during astro dev)
+    const lower = q.toLowerCase();
+    const matched = fallbackItems.filter(
+      (item) =>
+        item.title.toLowerCase().includes(lower) ||
+        item.description.toLowerCase().includes(lower) ||
+        item.keywords.toLowerCase().includes(lower) ||
+        item.category.toLowerCase().includes(lower)
+    );
+    statusEl.textContent = `找到 ${matched.length} 条与“${q}”相关的结果：`;
+    if (!matched.length) {
+      resultsEl.innerHTML = '<div class="result-item"><p>未找到匹配内容，请更换关键词重试。</p></div>';
+      return;
+    }
+    resultsEl.innerHTML = matched
+      .map(
+        (item) => `
+        <article class="result-item">
+          <span class="badge badge-brand">${escapeHtml(item.category)}</span>
+          <h2><a href="${escapeHtml(item.url)}">${escapeHtml(item.title)}</a></h2>
+          <p>${escapeHtml(item.description)}</p>
+        </article>
+      `
+      )
+      .join('');
+  }
+
+  if (input) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialQ = urlParams.get('q') ?? '';
+    if (initialQ) {
+      input.value = initialQ;
+    }
+    runSearch(initialQ);
+
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => runSearch(input.value), 160);
+    });
+  }
+
+  clearBtn?.addEventListener('click', () => {
+    if (input) {
+      input.value = '';
+      input.focus();
+      runSearch('');
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.hot-tag').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (input && btn.dataset.kw) {
+        input.value = btn.dataset.kw;
+        runSearch(btn.dataset.kw);
+      }
+    });
+  });
+</script>

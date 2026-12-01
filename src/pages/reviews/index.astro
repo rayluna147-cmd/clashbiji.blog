@@ -1,0 +1,9 @@
+---
+import CategoryLayout from '../../layouts/CategoryLayout.astro';
+import { CATEGORIES } from '../../data/categories';
+import { getArticlesByCategory } from '../../utils/articles';
+
+const articles = await getArticlesByCategory('reviews');
+---
+
+<CategoryLayout category={CATEGORIES.reviews} articles={articles} />

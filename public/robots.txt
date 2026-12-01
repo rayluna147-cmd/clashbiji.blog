@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://clashbiji.blog/sitemap-index.xml

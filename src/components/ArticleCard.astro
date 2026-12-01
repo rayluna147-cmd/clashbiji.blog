@@ -1,0 +1,106 @@
+---
+import type { ArticleEntry } from '../utils/articles';
+import { getArticleUrl } from '../utils/articles';
+import { CATEGORIES } from '../data/categories';
+import { formatDate, estimateReadingMinutes } from '../utils/format';
+
+export interface Props {
+  article: ArticleEntry;
+  showCategory?: boolean;
+}
+
+const { article, showCategory = true } = Astro.props;
+const url = getArticleUrl(article);
+const cat = CATEGORIES[article.data.category];
+const minutes = article.data.readingMinutes ?? estimateReadingMinutes(article.body ?? '');
+const displayDate = formatDate(article.data.updatedDate ?? article.data.pubDate);
+---
+
+<article class="card card-hover article-card">
+  <div class="card-meta-top">
+    {showCategory && (
+      <a href={cat.href} class="badge badge-brand">{cat.shortName}</a>
+    )}
+    {article.data.pillar && <span class="badge badge-accent">深度专题</span>}
+    <time class="card-date" datetime={(article.data.updatedDate ?? article.data.pubDate).toISOString()}>
+      更新于 {displayDate}
+    </time>
+  </div>
+
+  <h3 class="card-title">
+    <a href={url}>{article.data.title}</a>
+  </h3>
+
+  <p class="card-desc">{article.data.description}</p>
+
+  <div class="card-footer">
+    <span class="read-time">约 {minutes} 分钟阅读</span>
+    <a href={url} class="read-more" aria-label={`阅读 ${article.data.title}`}>
+      阅读全文 &rarr;
+    </a>
+  </div>
+</article>
+
+<style>
+  .article-card {
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .card-meta-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-date {
+    margin-left: auto;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card-title {
+    margin: 0 0 0.6rem;
+    font-size: 1.1rem;
+    line-height: 1.42;
+    font-weight: 700;
+  }
+
+  .card-title a {
+    color: var(--color-text);
+  }
+
+  .card-title a:hover {
+    color: var(--color-brand);
+  }
+
+  .card-desc {
+    margin: 0 0 1.15rem;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--color-text-muted);
+    flex: 1;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.84rem;
+  }
+
+  .read-time {
+    color: var(--color-text-muted);
+  }
+
+  .read-more {
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,14 @@
+---
+import CategoryLayout from '../../layouts/CategoryLayout.astro';
+import NetworkDiagram from '../../components/NetworkDiagram.astro';
+import { CATEGORIES } from '../../data/categories';
+import { getArticlesByCategory } from '../../utils/articles';
+
+const articles = await getArticlesByCategory('network');
+---
+
+<CategoryLayout category={CATEGORIES.network} articles={articles}>
+  <div slot="extra-top" style="margin-top: 1.5rem;">
+    <NetworkDiagram />
+  </div>
+</CategoryLayout>

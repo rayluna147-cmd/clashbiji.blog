@@ -1,0 +1,100 @@
+---
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface Props {
+  faqs: FaqItem[];
+  heading?: string;
+}
+
+const { faqs, heading = '常见问题解答（FAQ）' } = Astro.props;
+---
+
+{faqs.length > 0 && (
+  <section class="faq-section" aria-label={heading}>
+    <h2 class="faq-heading">{heading}</h2>
+    <div class="faq-list">
+      {faqs.map((item, index) => (
+        <details class="faq-item" open={index === 0}>
+          <summary class="faq-question">
+            <span>{item.question}</span>
+            <span class="faq-plus" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-answer">
+            <p>{item.answer}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .faq-section {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .faq-heading {
+    margin: 0 0 1.1rem;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--color-text);
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .faq-item {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .faq-question {
+    list-style: none;
+    cursor: pointer;
+    padding: 1rem 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 700;
+    color: var(--color-text);
+    font-size: 0.98rem;
+  }
+
+  .faq-question::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-plus {
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--color-brand);
+    transition: transform var(--transition-fast);
+  }
+
+  .faq-item[open] .faq-plus {
+    transform: rotate(45deg);
+  }
+
+  .faq-answer {
+    padding: 0 1.2rem 1rem;
+    color: var(--color-text-body);
+    font-size: 0.94rem;
+    line-height: 1.75;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .faq-answer p {
+    margin: 0.85rem 0 0;
+  }
+</style>

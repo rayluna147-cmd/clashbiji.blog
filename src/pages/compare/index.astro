@@ -1,0 +1,190 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import NetworkDiagram from '../../components/NetworkDiagram.astro';
+import { BRANDS } from '../../data/brands';
+import { COMMERCIAL_CONFIG } from '../../data/commercial';
+import { breadcrumbSchema } from '../../utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '套餐与品牌横向对比', url: '/compare/' },
+];
+
+const allPlans = BRANDS.flatMap((b) =>
+  b.plans.map((p) => ({
+    rank: b.rank,
+    brandName: b.name,
+    brandSlug: b.slug,
+    promoCode: b.promoCode,
+    affiliateUrl: b.affiliateUrl,
+    lineType: b.lineType,
+    isPrimary: b.isPrimaryRecommended,
+    verificationStatus: b.verificationStatus,
+    ...p,
+    cnyPer100Gb: Number(((p.priceCny / p.trafficGb) * 100).toFixed(1)),
+  }))
+);
+---
+
+<BaseLayout
+  title="机场套餐价格与线路横向对比：性价比计算与参数对照"
+  description="将各机场品牌按月付、不限时套餐价格、每 100GB 折合单价、线路类型与支持协议集中对比，帮助你客观评估性价比。"
+  keywords={['机场对比', '性价比机场', '机场套餐', '机场价格对比', '机场线路对比']}
+  schemas={[breadcrumbSchema(breadcrumbs)]}
+>
+  <div class="container page-shell">
+    <Breadcrumb items={breadcrumbs} />
+
+    <header class="page-hero card">
+      <span class="badge badge-brand">交互式对比工具</span>
+      <h1>机场品牌与套餐横向对比</h1>
+      <p>
+        点击下方排序按钮，按<strong>套餐价格</strong>、<strong>流量额度</strong>或<strong>每 100GB 折合单价</strong>快速排序，结合线路类型客观评估真实性价比。
+      </p>
+      <div class="disclosure-note" style="margin-top: 1rem;">
+        {COMMERCIAL_CONFIG.disclosureInline} 下表包含行业定价参考模型，标注为“示例”的档位仅作方案结构演示，实际价格请以各品牌官方页面为准。
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">全站套餐价格与单价对比表</h2>
+          <p class="section-subtitle">提示：每 100GB 单价越低不代表体验越好，还需结合线路类型（专线 vs 中转）与流量倍率综合判断</p>
+        </div>
+        <div class="sort-controls" role="group" aria-label="排序方式">
+          <button type="button" class="sort-btn is-active" data-sort="price">按价格从低到高</button>
+          <button type="button" class="sort-btn" data-sort="unit">按每 100GB 单价</button>
+          <button type="button" class="sort-btn" data-sort="traffic">按流量从高到低</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="compare-table">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>品牌</th>
+              <th>折前月付</th>
+              <th>月流量</th>
+              <th>每 100GB 折合</th>
+              <th>优惠码</th>
+              <th>档案与入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {allPlans.map((row) => (
+              <tr
+                data-price={row.priceCny}
+                data-unit={row.cnyPer100Gb}
+                data-traffic={row.trafficGb}
+              >
+                <td><strong>No.{row.rank}</strong></td>
+                <td>
+                  <a href={`/brands/${row.brandSlug}/`}><strong>{row.brandName}</strong></a>
+                  {row.isPrimary && <span class="badge badge-accent" style="margin-left: 0.35rem;">榜首</span>}
+                </td>
+                <td><strong>¥{row.priceCny}</strong> / 月</td>
+                <td>{row.trafficGb} GB</td>
+                <td>¥{row.cnyPer100Gb}</td>
+                <td><code>{row.promoCode}</code></td>
+                <td>
+                  <a
+                    href={row.affiliateUrl}
+                    target="_blank"
+                    rel="nofollow sponsored noopener"
+                    style="font-weight: 700;"
+                  >
+                    直达官网
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">线路架构差异可视化</h2>
+      <NetworkDiagram />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 1.6rem;
+    padding-bottom: 2rem;
+  }
+
+  .page-hero {
+    padding: clamp(1.5rem, 3vw, 2.2rem);
+  }
+
+  .page-hero h1 {
+    margin: 0.7rem 0 0.65rem;
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    color: var(--color-text);
+  }
+
+  .page-hero p {
+    margin: 0;
+    color: var(--color-text-body);
+    max-width: 78ch;
+  }
+
+  .sort-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .sort-btn {
+    padding: 0.42rem 0.88rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text-body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .sort-btn.is-active,
+  .sort-btn:hover {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: #fff;
+  }
+</style>
+
+<script>
+  const tbody = document.querySelector<HTMLTableSectionElement>('#compare-table tbody');
+  const sortBtns = document.querySelectorAll<HTMLButtonElement>('.sort-btn');
+
+  function sortTable(mode: string) {
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    rows.sort((a, b) => {
+      if (mode === 'traffic') {
+        return Number(b.dataset.traffic) - Number(a.dataset.traffic);
+      }
+      if (mode === 'unit') {
+        return Number(a.dataset.unit) - Number(b.dataset.unit);
+      }
+      return Number(a.dataset.price) - Number(b.dataset.price);
+    });
+    rows.forEach((r) => tbody.appendChild(r));
+  }
+
+  sortTable('price');
+  sortBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sortBtns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      sortTable(btn.dataset.sort ?? 'price');
+    });
+  });
+</script>

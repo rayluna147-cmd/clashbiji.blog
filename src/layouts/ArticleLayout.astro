@@ -1,0 +1,369 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import TableOfContents, { type HeadingItem } from '../components/TableOfContents.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import PartnerSpotlight from '../components/PartnerSpotlight.astro';
+import { CATEGORIES } from '../data/categories';
+import { SITE } from '../data/site';
+import { formatDate, estimateReadingMinutes } from '../utils/format';
+import { articleSchema, breadcrumbSchema, faqSchema } from '../utils/schema';
+import type { ArticleEntry } from '../utils/articles';
+import { getArticleUrl } from '../utils/articles';
+
+export interface Props {
+  article: ArticleEntry;
+  headings: HeadingItem[];
+  relatedArticles: ArticleEntry[];
+  prevArticle?: ArticleEntry;
+  nextArticle?: ArticleEntry;
+}
+
+const { article, headings, relatedArticles, prevArticle, nextArticle } = Astro.props;
+const { data } = article;
+const cat = CATEGORIES[data.category];
+const url = `${SITE.url}${getArticleUrl(article)}`;
+const minutes = data.readingMinutes ?? estimateReadingMinutes(article.body ?? '');
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: cat.name, url: cat.href },
+  { name: data.title, url: getArticleUrl(article) },
+];
+
+const schemas = [
+  breadcrumbSchema(breadcrumbs),
+  articleSchema({
+    title: data.title,
+    description: data.description,
+    url,
+    pubDate: data.pubDate,
+    updatedDate: data.updatedDate,
+    author: data.author,
+    keywords: data.keywords,
+    section: cat.name,
+  }),
+  faqSchema(data.faqs),
+];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  canonical={data.canonicalURL}
+  type="article"
+  pubDate={data.pubDate}
+  updatedDate={data.updatedDate}
+  keywords={data.keywords}
+  schemas={schemas}
+>
+  <div class="reading-progress" aria-hidden="true">
+    <div class="reading-progress-bar" id="reading-progress-bar"></div>
+  </div>
+
+  <div class="container article-shell">
+    <Breadcrumb items={breadcrumbs} />
+
+    <div class="article-grid">
+      <article class="article-main card">
+        <header class="article-header">
+          <div class="article-badges">
+            <a href={cat.href} class="badge badge-brand">{cat.name}</a>
+            {data.pillar && <span class="badge badge-accent">核心深度指南</span>}
+            {data.audience && <span class="badge badge-muted">适用：{data.audience}</span>}
+          </div>
+
+          <h1 class="article-title">{data.title}</h1>
+          <p class="article-lead">{data.description}</p>
+
+          <div class="article-meta">
+            <span>作者：{data.author}</span>
+            <span>发布：{formatDate(data.pubDate)}</span>
+            {data.updatedDate && <span>更新：{formatDate(data.updatedDate)}</span>}
+            <span>预计阅读：{minutes} 分钟</span>
+          </div>
+        </header>
+
+        {data.quickAnswer && (
+          <section class="aeo-box" aria-label="核心结论直答">
+            <div class="aeo-label">核心直答（AEO 摘要）</div>
+            <p>{data.quickAnswer}</p>
+          </section>
+        )}
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        {data.tags.length > 0 && (
+          <div class="article-tags" aria-label="文章标签">
+            <span class="tags-label">关键词标签：</span>
+            {data.tags.map((tag) => (
+              <span class="badge badge-muted">#{tag}</span>
+            ))}
+          </div>
+        )}
+
+        <FaqAccordion faqs={data.faqs} />
+
+        {(prevArticle || nextArticle) && (
+          <nav class="prev-next" aria-label="上一篇与下一篇">
+            {prevArticle ? (
+              <a href={getArticleUrl(prevArticle)} class="pn-link card">
+                <small>&larr; 上一篇</small>
+                <span>{prevArticle.data.title}</span>
+              </a>
+            ) : (
+              <div></div>
+            )}
+            {nextArticle && (
+              <a href={getArticleUrl(nextArticle)} class="pn-link card pn-next">
+                <small>下一篇 &rarr;</small>
+                <span>{nextArticle.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </article>
+
+      <aside class="article-sidebar">
+        <div class="sidebar-sticky">
+          <TableOfContents headings={headings} />
+          <PartnerSpotlight compact={true} />
+        </div>
+      </aside>
+    </div>
+
+    {relatedArticles.length > 0 && (
+      <section class="related-section" aria-label="相关阅读推荐">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">相关知识与延伸阅读</h2>
+            <p class="section-subtitle">系统串联同一主题下的教程、原理与排障指南</p>
+          </div>
+          <a href={cat.href} class="btn btn-secondary">返回 {cat.name} &rarr;</a>
+        </div>
+        <div class="grid-2">
+          {relatedArticles.map((item) => (
+            <ArticleCard article={item} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: transparent;
+    z-index: 85;
+  }
+
+  .reading-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-brand), var(--color-accent));
+    transition: width 80ms linear;
+  }
+
+  .article-shell {
+    padding-top: 1.6rem;
+    padding-bottom: 2rem;
+  }
+
+  .article-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  .article-main {
+    padding: clamp(1.35rem, 3vw, 2.4rem);
+  }
+
+  .article-header {
+    padding-bottom: 1.4rem;
+    margin-bottom: 1.6rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .article-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .article-title {
+    margin: 0 0 0.85rem;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    line-height: 1.28;
+    font-weight: 800;
+    color: var(--color-text);
+    letter-spacing: -0.02em;
+  }
+
+  .article-lead {
+    margin: 0 0 1.1rem;
+    font-size: 1.02rem;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1.25rem;
+    font-size: 0.84rem;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .aeo-box {
+    margin: 0 0 1.8rem;
+    padding: 1.15rem 1.35rem;
+    background: var(--color-brand-soft);
+    border: 1px solid var(--color-brand-border);
+    border-left: 4px solid var(--color-brand);
+    border-radius: var(--radius-md);
+  }
+
+  .aeo-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--color-brand);
+    letter-spacing: 0.03em;
+    margin-bottom: 0.45rem;
+  }
+
+  .aeo-box p {
+    margin: 0;
+    font-size: 0.97rem;
+    line-height: 1.78;
+    color: var(--color-text);
+  }
+
+  .article-tags {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .tags-label {
+    font-size: 0.84rem;
+    color: var(--color-text-muted);
+  }
+
+  .prev-next {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .pn-link {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .pn-link small {
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+
+  .pn-link span {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.45;
+  }
+
+  .pn-link:hover span {
+    color: var(--color-brand);
+  }
+
+  .pn-next {
+    text-align: right;
+  }
+
+  .sidebar-sticky {
+    position: sticky;
+    top: calc(var(--header-height) + 1.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .related-section {
+    margin-top: 3rem;
+  }
+
+  @media (max-width: 1024px) {
+    .article-grid {
+      grid-template-columns: 1fr;
+    }
+    .sidebar-sticky {
+      position: static;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .prev-next {
+      grid-template-columns: 1fr;
+    }
+    .pn-next {
+      text-align: left;
+    }
+  }
+</style>
+
+<script>
+  // Reading progress bar
+  const bar = document.getElementById('reading-progress-bar');
+  if (bar) {
+    window.addEventListener(
+      'scroll',
+      () => {
+        const doc = document.documentElement;
+        const total = doc.scrollHeight - doc.clientHeight;
+        const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      },
+      { passive: true }
+    );
+  }
+
+  // Copy button for code blocks
+  document.querySelectorAll('.prose pre').forEach((pre) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy-btn';
+    btn.textContent = '复制';
+    btn.addEventListener('click', async () => {
+      const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = '已复制';
+        setTimeout(() => (btn.textContent = '复制'), 1800);
+      } catch {
+        btn.textContent = '请手动复制';
+      }
+    });
+    pre.appendChild(btn);
+  });
+</script>

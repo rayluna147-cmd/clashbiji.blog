@@ -1,0 +1,86 @@
+---
+import '../styles/variables.css';
+import '../styles/global.css';
+import '../styles/typography.css';
+
+import SEO, { type Props as SEOProps } from '../components/SEO.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+export interface Props extends SEOProps {
+  pagefindIgnore?: boolean;
+}
+
+const { pagefindIgnore = false, ...seoProps } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <SEO {...seoProps} />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('clashbiji-theme');
+          if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">跳至正文内容</a>
+    <Header />
+    <main id="main-content" data-pagefind-body={pagefindIgnore ? undefined : ''}>
+      <slot />
+    </main>
+    <Footer />
+
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="返回顶部" title="返回顶部" hidden>
+      &uarr;
+    </button>
+
+    <style>
+      .back-to-top {
+        position: fixed;
+        right: 1.4rem;
+        bottom: 1.6rem;
+        z-index: 80;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid var(--color-border-strong);
+        background: var(--color-surface);
+        color: var(--color-text);
+        font-size: 1.15rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: var(--shadow-md);
+        transition: all var(--transition-fast);
+      }
+
+      .back-to-top:hover {
+        border-color: var(--color-brand);
+        color: var(--color-brand);
+        transform: translateY(-2px);
+      }
+    </style>
+
+    <script>
+      const topBtn = document.getElementById('back-to-top');
+      if (topBtn) {
+        window.addEventListener(
+          'scroll',
+          () => {
+            topBtn.hidden = window.scrollY < 420;
+          },
+          { passive: true }
+        );
+        topBtn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    </script>
+  </body>
+</html>

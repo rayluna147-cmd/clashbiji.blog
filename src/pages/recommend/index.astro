@@ -1,0 +1,208 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandCard from '../../components/BrandCard.astro';
+import PartnerSpotlight from '../../components/PartnerSpotlight.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { BRANDS } from '../../data/brands';
+import { COMMERCIAL_CONFIG } from '../../data/commercial';
+import { SITE } from '../../data/site';
+import { breadcrumbSchema, faqSchema, itemListSchema } from '../../utils/schema';
+
+const breadcrumbs = [
+  { name: '首页', url: '/' },
+  { name: '机场推荐排行榜', url: '/recommend/' },
+];
+
+const faqs = [
+  {
+    question: '为什么光年梯排第一、极连云排第二？',
+    answer:
+      '这两家基础档折前都是 18 元/月，但光年梯直接给到 120G 流量（折前每 100G 仅 15 元，叠加 GNT80 更低），比极连云的 100G 多出整整 20G；极连云 18 元 100G 搭配 JLY888 同样非常能打，所以两家稳坐前二，光年梯凭更高的单位流量性价比拿第一。',
+  },
+  {
+    question: '快狸、速界、可信云都是 15 元档，怎么区分选择？',
+    answer:
+      '三家门槛都是折前 15 元/月，都适合轻度查资料或当第二备用订阅。快狸（kl888，50G）和速界（sujie888，50G）综合顺位靠前，可信云（kxy80，60G）账面多 10G 但综合推荐度排在第六。如果每月流量会超过 60G，其实加 3 块钱直接上光年梯（120G）或极连云（100G）划算得多。',
+  },
+  {
+    question: '边缘节点 25 元 100G 为什么排在第五？',
+    answer:
+      '边缘节点（xk808）定位偏中阶，100G 流量够主力用，但折前 25 元的起步价是 6 家里最高的。对于追求性价比的大多数普通用户，18 元档的光年梯和极连云吸引力更大，所以边缘节点排在第五，更适合预算充裕、想多备一家中阶线路的进阶用户。',
+  },
+];
+
+const schemas = [
+  breadcrumbSchema(breadcrumbs),
+  itemListSchema({
+    name: '2026 机场综合排行榜（第 1–6 名）',
+    url: `${SITE.url}/recommend/`,
+    items: BRANDS.map((b) => ({ name: `第${b.rank}名：${b.name}`, url: `/brands/${b.slug}/` })),
+  }),
+  faqSchema(faqs),
+];
+---
+
+<BaseLayout
+  title="2026 机场推荐排行榜：光年梯、极连云、快狸、速界、边缘节点、可信云实测对比"
+  description="2026 年 6 家热门机场真实排序（光年梯第 1、极连云第 2、快狸第 3、速界第 4、边缘节点第 5、可信云第 6），附全部折前价格、月流量、优惠码与排名理由。"
+  keywords={['机场推荐', '2026 最稳定的机场', '光年梯', '极连云', '快狸', '速界', '边缘节点', '可信云', '机场排行']}
+  schemas={schemas}
+>
+  <div class="container page-shell">
+    <Breadcrumb items={breadcrumbs} />
+
+    <header class="page-hero card">
+      <span class="badge badge-accent">2026 实测排名总榜</span>
+      <h1>2026 机场推荐排行榜（第 1–6 名完整对照）</h1>
+      <p>
+        我们把 6 家关注度最高的机场按<strong>折前月付价格、月流量额度、每 100G 折合成本与实际适用场景</strong>排出了清晰梯队：
+        <strong>1. 光年梯 → 2. 极连云 → 3. 快狸 → 4. 速界 → 5. 边缘节点 → 6. 可信云</strong>。
+        想看更细致的逐家拆解与排名逻辑，建议顺手阅读<a href="/reviews/2026-airport-ranking-review/">《2026 六大机场排名总评（5000 字长文）》</a>。
+      </p>
+      <div class="disclosure-note" style="margin-top: 1rem;">
+        {COMMERCIAL_CONFIG.disclosureFull}
+      </div>
+    </header>
+
+    <section class="section">
+      <h2 class="section-title">1–6 名核心参数与优惠码速查表</h2>
+      <div class="table-wrap" style="margin-top: 1rem;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>品牌名称</th>
+              <th>折前月付</th>
+              <th>月流量</th>
+              <th>每 100G 折合</th>
+              <th>专属优惠码</th>
+              <th>深度测评</th>
+              <th>官方入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BRANDS.map((b) => (
+              <tr>
+                <td><strong>No.{b.rank}</strong></td>
+                <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                <td>¥{b.startingPriceCny} / 月</td>
+                <td>{b.monthlyTrafficGb} GB</td>
+                <td>¥{((b.startingPriceCny / b.monthlyTrafficGb) * 100).toFixed(1)}</td>
+                <td><code>{b.promoCode}</code></td>
+                <td><a href={`/reviews/${b.relatedReviewSlug}/`}>看测评</a></td>
+                <td>
+                  <a
+                    href={b.affiliateUrl}
+                    class="btn btn-accent"
+                    style="padding: 0.35rem 0.75rem; font-size: 0.82rem;"
+                    target="_blank"
+                    rel="nofollow sponsored noopener"
+                  >
+                    直达注册
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <PartnerSpotlight />
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">按排名逐一查看品牌卡片</h2>
+          <p class="section-subtitle">支持按流量梯队筛选，每张卡片均附清晰排名理由与专属优惠码</p>
+        </div>
+        <div class="filter-bar" role="group" aria-label="按梯队筛选">
+          <button type="button" class="filter-btn is-active" data-filter="all">全部 6 家</button>
+          <button type="button" class="filter-btn" data-filter="100g">100G+ 主力档</button>
+          <button type="button" class="filter-btn" data-filter="15cny">15 元轻量档</button>
+        </div>
+      </div>
+
+      <div class="grid-2" id="recommend-grid">
+        {BRANDS.map((brand) => (
+          <div
+            class="brand-filter-item"
+            data-100g={String(brand.monthlyTrafficGb >= 100)}
+            data-15cny={String(brand.startingPriceCny <= 15)}
+          >
+            <BrandCard brand={brand} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <FaqAccordion faqs={faqs} />
+  </div>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-top: 1.6rem;
+    padding-bottom: 2rem;
+  }
+
+  .page-hero {
+    padding: clamp(1.5rem, 3vw, 2.3rem);
+  }
+
+  .page-hero h1 {
+    margin: 0.7rem 0 0.65rem;
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    color: var(--color-text);
+  }
+
+  .page-hero p {
+    margin: 0;
+    color: var(--color-text-body);
+    max-width: 80ch;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-btn {
+    padding: 0.42rem 0.9rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filter-btn.is-active,
+  .filter-btn:hover {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: #fff;
+  }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+  const items = document.querySelectorAll<HTMLElement>('.brand-filter-item');
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btns.forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const f = btn.dataset.filter;
+      items.forEach((el) => {
+        if (f === 'all') el.hidden = false;
+        else if (f === '100g') el.hidden = el.dataset['100g'] !== 'true';
+        else if (f === '15cny') el.hidden = el.dataset['15cny'] !== 'true';
+      });
+    });
+  });
+</script>
