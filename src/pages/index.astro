@@ -4,11 +4,12 @@ import ArticleCard from '../components/ArticleCard.astro';
 import BrandCard from '../components/BrandCard.astro';
 import PartnerSpotlight from '../components/PartnerSpotlight.astro';
 import NetworkDiagram from '../components/NetworkDiagram.astro';
+import FaqAccordion from '../components/FaqAccordion.astro';
 import { SITE } from '../data/site';
 import { CATEGORY_LIST } from '../data/categories';
 import { BRANDS } from '../data/brands';
 import { getPublishedArticles } from '../utils/articles';
-import { organizationSchema, websiteSchema } from '../utils/schema';
+import { organizationSchema, websiteSchema, faqSchema } from '../utils/schema';
 
 const allArticles = await getPublishedArticles();
 const latestArticles = allArticles.slice(0, 6);
@@ -58,14 +59,41 @@ const beginnerShortcuts = [
   },
 ];
 
-const schemas = [organizationSchema(), websiteSchema()];
+const homeFaqs = [
+  {
+    question: '2026 年新手选机场推荐先买月付还是年付？',
+    answer:
+      '一律建议先买月付试水。不同城市和宽带运营商（电信、联通、移动）在晚高峰 20:00–23:00 的链路体验差异很大，先花十几元实测一周稳定性和客户端兼容性，满意再续费最稳妥。',
+  },
+  {
+    question: '稳定机场和性价比机场怎么平衡选择？',
+    answer:
+      '如果预算在 18 元/月左右，优先看每 100G 折合单价低且支持中转/专线的套餐（例如榜单前列的光年梯 18 元 120G、极连云 18 元 100G）；轻度查资料或做备用可选 15 元档轻量套餐；对延迟极度敏感的办公场景再考虑更高预算的专线档位。',
+  },
+  {
+    question: '买完机场后，Windows、Mac、Android 和 iPhone 用什么客户端？',
+    answer:
+      'Windows、macOS 和 Linux 桌面端首选开源且活跃维护的 Clash Verge Rev（内置 Mihomo 内核）；Android 推荐 Clash Meta for Android 或 FlClash；iPhone / iPad 常用 Shadowrocket（小火箭）、Stash 或 Loon。',
+  },
+  {
+    question: '怎么看懂直连、BGP 中转和 IEPL/IPLC 专线的区别？',
+    answer:
+      '普通公网直连成本最低但晚高峰容易拥堵；国内 BGP 中转先接入多线机房再出海，性价比均衡；IEPL/IPLC 跨境专线走独立内网通道，晚高峰丢包率最低、延迟最平稳，适合远程开发和 AI 高频办公。',
+  },
+];
+
+const HOME_TITLE = `机场推荐｜2026稳定机场、性价比机场与选择指南 - ${SITE.name}`;
+const HOME_DESCRIPTION =
+  '2026机场推荐指南，整理光年梯、极连云、快狸、速界、边缘节点与可信云等机场品牌评测、套餐价格、线路类型、流量规则与客户端兼容信息，涵盖Clash、小火箭、Windows、Mac、Android及Linux客户端，帮助用户了解稳定机场与性价比机场选择标准及适用场景。';
+
+const schemas = [organizationSchema(), websiteSchema(), faqSchema(homeFaqs)];
 ---
 
 <BaseLayout
-  title={`${SITE.name}｜${SITE.tagline}`}
-  description={SITE.description}
+  title={HOME_TITLE}
+  description={HOME_DESCRIPTION}
   includeSiteName={false}
-  keywords={['机场代理', 'Clash 笔记', 'Clash 教程', 'Clash Verge Rev', '机场推荐', '机场指南', 'Clash 订阅']}
+  keywords={['机场推荐', '2026机场推荐', '稳定机场', '性价比机场', '机场评测', '机场套餐对比', 'Clash 笔记']}
   schemas={schemas}
 >
   <!-- Hero Section -->
@@ -73,35 +101,34 @@ const schemas = [organizationSchema(), websiteSchema()];
     <div class="container hero-grid">
       <div class="hero-copy">
         <div class="hero-eyebrow">
-          <span class="badge badge-brand">中文网络代理知识库</span>
+          <span class="badge badge-brand">2026 机场推荐与网络知识库</span>
           <span class="hero-domain">clashbiji.blog</span>
         </div>
 
         <h1>
-          用清晰、系统的方法<br />
-          掌握<span>机场代理</span>与 <span>Clash</span> 知识体系
+          <span>机场推荐</span>：2026稳定机场、性价比机场与选择指南
         </h1>
 
         <p class="hero-lead">
-          <strong>Clash 笔记</strong>面向中文用户整理实用、可验证的代理知识：从新手入门、Clash Verge Rev 与 Mihomo 配置教程，到 IEPL/IPLC 线路原理、故障排查与品牌套餐资料对比。
+          <strong>Clash 笔记</strong>是一份面向中文用户的实用机场推荐指南与技术文档库：我们围绕<strong>稳定机场选择</strong>、<strong>性价比机场</strong>、<strong>机场品牌评测</strong>、<strong>机场套餐对比</strong>、<strong>线路类型分析</strong>以及 <strong>Clash / 小火箭全平台客户端兼容知识</strong>，用透明参数帮你少踩坑、选对适合自己宽带的方案。
         </p>
 
         <form action="/search/" method="get" class="hero-search" role="search" aria-label="站内知识搜索">
-          <label for="hero-q" class="sr-only">搜索教程、协议、报错或品牌</label>
+          <label for="hero-q" class="sr-only">搜索机场评测、Clash 教程、协议、报错或品牌</label>
           <input
             id="hero-q"
             name="q"
             type="search"
-            placeholder="搜索：Clash Verge Rev、订阅更新失败、IEPL 专线、ChatGPT..."
+            placeholder="搜索：光年梯、Clash Verge Rev、订阅更新失败、IEPL 专线、ChatGPT..."
             autocomplete="off"
           />
           <button type="submit" class="btn btn-primary">搜索知识</button>
         </form>
 
         <div class="hero-actions">
-          <a href="/guide/" class="btn btn-primary">从新手指南开始</a>
-          <a href="/recommend/" class="btn btn-secondary">2026 机场推荐中心</a>
-          <a href="/clients/" class="btn btn-secondary">下载与客户端大全</a>
+          <a href="/recommend/" class="btn btn-primary">查看 2026 机场排行榜</a>
+          <a href="/compare/" class="btn btn-secondary">套餐价格横向对比</a>
+          <a href="/clients/" class="btn btn-secondary">Clash 与小火箭客户端大全</a>
         </div>
       </div>
 
@@ -144,15 +171,15 @@ const schemas = [organizationSchema(), websiteSchema()];
     </div>
   </section>
 
-  <!-- Beginner Quick-Start Hub -->
+  <!-- Beginner Quick-Start Hub & Clients -->
   <section class="section">
     <div class="container">
       <div class="section-header">
         <div>
-          <h2 class="section-title">新手入门快速通道</h2>
-          <p class="section-subtitle">第一次接触机场代理或 Clash？按这 6 步快速建立完整认知</p>
+          <h2 class="section-title">Clash、小火箭与各平台客户端指南</h2>
+          <p class="section-subtitle">覆盖 Windows、macOS、Linux、Android 与 iOS 客户端兼容知识，新手按这 6 步快速上手</p>
         </div>
-        <a href="/guide/" class="btn btn-secondary">全部入门文章 &rarr;</a>
+        <a href="/clients/" class="btn btn-secondary">全部客户端教程 &rarr;</a>
       </div>
 
       <div class="grid-3">
@@ -167,13 +194,70 @@ const schemas = [organizationSchema(), websiteSchema()];
     </div>
   </section>
 
+  <!-- Primary Partner & Brand Database -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">2026机场推荐与品牌选择指南</h2>
+          <p class="section-subtitle">整理 6 家重点观察品牌的折前月付价格、月流量额度、线路定位与专属优惠码，方便按需对比</p>
+        </div>
+        <div class="header-btn-group">
+          <a href="/compare/" class="btn btn-secondary">机场套餐对比</a>
+          <a href="/brands/" class="btn btn-primary">全部品牌档案 &rarr;</a>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1.5rem;">
+        <PartnerSpotlight />
+      </div>
+
+      <div class="grid-2">
+        {BRANDS.map((brand) => (
+          <BrandCard brand={brand} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Stability & Value Criteria -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">如何判断机场的稳定性与性价比？</h2>
+          <p class="section-subtitle">拒绝盲信夸大宣传，用可复现的晚高峰评估维度与每 100GB 折合单价做决策</p>
+        </div>
+        <a href="/guide/how-to-choose-airport/" class="btn btn-secondary">阅读完整选型指南 &rarr;</a>
+      </div>
+
+      <div class="grid-2">
+        <div class="card criteria-card">
+          <h3>稳定机场选择：重点看晚高峰与协议兼容</h3>
+          <p>
+            白天测速几乎看不出差距，真正检验稳定性的时间是每晚 20:00–23:00。选型时应先买月付实测本地电信/联通/移动宽带的延迟抖动，并确认机场原生支持 Mihomo（Clash Meta）订阅格式、具备备用订阅域名与清晰维护公告。
+          </p>
+          <a href="/guide/how-to-choose-airport/" class="cat-link-hint">查看 6 大评估维度与避坑清单 &rarr;</a>
+        </div>
+
+        <div class="card criteria-card">
+          <h3>性价比机场怎么算：盯紧有效流量单价与倍率</h3>
+          <p>
+            账面标价低不等于性价比高。把套餐价格换算成“每 100GB 有效单价”，再核对主力节点是否为 1x 倍率：例如 18 元 120G 与 18 元 100G 档位相比 15 元 50G 档位，只多花 3 元就能拿到翻倍流量，更适合作为主力月付。
+          </p>
+          <a href="/guide/value-airport-guide/" class="cat-link-hint">查看流量倍率与月付账单拆解 &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Core Knowledge Categories -->
   <section class="section section-alt">
     <div class="container">
       <div class="section-header">
         <div>
-          <h2 class="section-title">八大核心知识专题</h2>
-          <p class="section-subtitle">教程获取实用方法，知识库沉淀长期价值，排障中心解决突发问题</p>
+          <h2 class="section-title">机场套餐价格与八大知识专题</h2>
+          <p class="section-subtitle">涵盖机场指南、Clash 教程、订阅配置、网络线路、故障排查与 AI/流媒体全链路内容</p>
         </div>
         <a href="/sitemap/" class="btn btn-secondary">查看全站目录 &rarr;</a>
       </div>
@@ -193,29 +277,26 @@ const schemas = [organizationSchema(), websiteSchema()];
     </div>
   </section>
 
-  <!-- Primary Partner & Brand Database -->
+  <!-- Deep Pillars & Network Visual -->
   <section class="section">
     <div class="container">
       <div class="section-header">
         <div>
-          <h2 class="section-title">机场推荐与品牌资料库</h2>
-          <p class="section-subtitle">结构化管理品牌线路、计费周期与客户端兼容性，拒绝黑箱营销</p>
+          <h2 class="section-title">不同机场线路有什么区别？</h2>
+          <p class="section-subtitle">一图看懂普通直连、国内 BGP 中转与 IEPL/IPLC 专线的传输路径、延迟与成本差异</p>
         </div>
-        <div class="header-btn-group">
-          <a href="/compare/" class="btn btn-secondary">套餐横向对比</a>
-          <a href="/brands/" class="btn btn-primary">全部品牌档案 &rarr;</a>
-        </div>
+        <a href="/network/airport-line-types/" class="btn btn-secondary">深入线路类型分析 &rarr;</a>
       </div>
 
-      <div style="margin-bottom: 1.5rem;">
-        <PartnerSpotlight />
-      </div>
+      <NetworkDiagram />
 
-      <div class="grid-2">
-        {BRANDS.map((brand) => (
-          <BrandCard brand={brand} />
-        ))}
-      </div>
+      {pillarArticles.length > 0 && (
+        <div class="grid-2" style="margin-top: 1.5rem;">
+          {pillarArticles.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      )}
     </div>
   </section>
 
@@ -224,7 +305,7 @@ const schemas = [organizationSchema(), websiteSchema()];
     <div class="container">
       <div class="section-header">
         <div>
-          <h2 class="section-title">最新教程与技术指南</h2>
+          <h2 class="section-title">最新机场品牌评测与配置教程</h2>
           <p class="section-subtitle">每篇核心文章均配备 AEO 结论直答、结构化目录与常见问题解答</p>
         </div>
         <a href="/search/" class="btn btn-secondary">全文检索 &rarr;</a>
@@ -238,26 +319,10 @@ const schemas = [organizationSchema(), websiteSchema()];
     </div>
   </section>
 
-  <!-- Deep Pillars & Network Visual -->
+  <!-- Homepage FAQ -->
   <section class="section">
     <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title">核心深度专题与线路架构图解</h2>
-          <p class="section-subtitle">看懂直连、BGP 中转与 IEPL/IPLC 专线底层差异，做出更理性的网络选择</p>
-        </div>
-        <a href="/network/" class="btn btn-secondary">探索网络技术库 &rarr;</a>
-      </div>
-
-      <NetworkDiagram />
-
-      {pillarArticles.length > 0 && (
-        <div class="grid-2" style="margin-top: 1.5rem;">
-          {pillarArticles.map((article) => (
-            <ArticleCard article={article} />
-          ))}
-        </div>
-      )}
+      <FaqAccordion faqs={homeFaqs} heading="机场推荐常见问题" />
     </div>
   </section>
 </BaseLayout>
@@ -367,6 +432,27 @@ const schemas = [organizationSchema(), websiteSchema()];
     font-size: 0.88rem;
     color: var(--color-text-muted);
     line-height: 1.6;
+  }
+
+  .criteria-card {
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .criteria-card h3 {
+    margin: 0;
+    font-size: 1.12rem;
+    color: var(--color-text);
+  }
+
+  .criteria-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--color-text-body);
+    line-height: 1.72;
+    flex: 1;
   }
 
   .cat-grid {

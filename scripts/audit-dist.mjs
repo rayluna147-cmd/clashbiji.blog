@@ -11,6 +11,19 @@ function walk(dir, ext) {
   return out;
 }
 
+function stripTags(html) {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function csvEscape(val) {
+  const s = String(val ?? '');
+  if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
+}
+
 const issues = [];
 
 // 1. Audit all Markdown articles (pure Hanzi >= 5000)
@@ -42,6 +55,7 @@ const descs = new Map();
 const pageHtml = new Map();
 const pageIds = new Map();
 const incoming = new Map();
+const auditRows = [];
 
 for (const f of htmlFiles) {
   const rel = '/' + path.relative(dist, f).replace(/\\/g, '/');
@@ -54,18 +68,53 @@ for (const f of htmlFiles) {
   const title = (html.match(/<title>(.*?)<\/title>/i) || [])[1] || '';
   const desc = (html.match(/<meta name="description" content="([^"]*)"/i) || [])[1] || '';
   const canon = (html.match(/<link rel="canonical" href="([^"]*)"/i) || [])[1] || '';
-  const h1Count = (html.match(/<h1[\s>]/gi) || []).length;
+  const ogTitle = (html.match(/<meta property="og:title" content="([^"]*)"/i) || [])[1] || '';
+  const keywordsMeta = (html.match(/<meta name="keywords" content="([^"]*)"/i) || [])[1] || '';
+  const h1Matches = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/gi)];
+  const h1Count = h1Matches.length;
+  const h1Text = h1Matches[0] ? stripTags(h1Matches[0][1]) : '';
 
-  if (!title) issues.push(`Missing title: ${route}`);
-  else if (titles.has(title)) issues.push(`Duplicate title: ${route} vs ${titles.get(title)}`);
+  const pageIssues = [];
+
+  if (!title) pageIssues.push('Missing title');
+  else if (titles.has(title)) pageIssues.push(`Duplicate title with ${titles.get(title)}`);
   else titles.set(title, route);
 
-  if (!desc) issues.push(`Missing description: ${route}`);
-  else if (descs.has(desc)) issues.push(`Duplicate description: ${route} vs ${descs.get(desc)}`);
+  if (!desc) pageIssues.push('Missing description');
+  else if (descs.has(desc)) pageIssues.push(`Duplicate description with ${descs.get(desc)}`);
   else descs.set(desc, route);
 
-  if (!canon.startsWith('https://clashbiji.blog/')) issues.push(`Bad canonical: ${route} -> ${canon}`);
-  if (h1Count !== 1) issues.push(`H1 count=${h1Count} in ${route}`);
+  if (!canon.startsWith('https://clashbiji.blog/')) pageIssues.push(`Bad canonical: ${canon}`);
+  if (h1Count !== 1) pageIssues.push(`H1 count=${h1Count}`);
+  if (ogTitle !== title) pageIssues.push('og:title mismatch');
+
+  if (route === '/') {
+    const expectedTitle = '机场推荐｜2026稳定机场、性价比机场与选择指南 - Clash 笔记';
+    const expectedH1 = '机场推荐：2026稳定机场、性价比机场与选择指南';
+    if (title !== expectedTitle) pageIssues.push(`Homepage title mismatch: ${title}`);
+    if (h1Text !== expectedH1) pageIssues.push(`Homepage H1 mismatch: ${h1Text}`);
+  }
+
+  for (const pi of pageIssues) {
+    issues.push(`${route}: ${pi}`);
+  }
+
+  const primaryKw =
+    route === '/'
+      ? '机场推荐'
+      : keywordsMeta
+        ? keywordsMeta.split(',')[0].trim()
+        : h1Text.split(/[：｜|—\-]/)[0].trim();
+
+  auditRows.push({
+    url: route,
+    title,
+    h1: h1Text,
+    desc,
+    canonical: canon,
+    primaryKeyword: primaryKw,
+    status: pageIssues.length === 0 ? 'PASS' : `FAIL (${pageIssues.join('; ')})`,
+  });
 }
 
 let totalInternal = 0;
@@ -132,6 +181,19 @@ if (smUrls.some((u) => u.includes('/404') || u.includes('/search/'))) {
   issues.push('Sitemap contains /404 or /search/!');
 }
 
+// 3. Write docs/seo/title-audit.csv (UTF-8 with BOM for Excel compatibility)
+auditRows.sort((a, b) => (a.url === '/' ? -1 : b.url === '/' ? 1 : a.url.localeCompare(b.url)));
+const csvDir = path.resolve('docs/seo');
+fs.mkdirSync(csvDir, { recursive: true });
+const csvHeader = 'URL,HTML Title,H1,Meta Description,Canonical,Primary Keyword,Status';
+const csvLines = [
+  csvHeader,
+  ...auditRows.map((r) =>
+    [r.url, r.title, r.h1, r.desc, r.canonical, r.primaryKeyword, r.status].map(csvEscape).join(',')
+  ),
+];
+fs.writeFileSync(path.join(csvDir, 'title-audit.csv'), '\uFEFF' + csvLines.join('\n') + '\n', 'utf8');
+
 console.log('=== ARTICLE WORD COUNT AUDIT ===');
 console.log(`Articles: ${mdFiles.length} | Min pure Hanzi: ${minH} | Max: ${maxH} | Avg: ${Math.round(sumH / mdFiles.length)} | Under 5000: ${under5k.length}`);
 console.log('=== INTERNAL LINK, ANCHOR & SEO AUDIT ===');
@@ -141,6 +203,7 @@ console.log(`Internal <a> links checked: ${totalInternal}`);
 console.log(`Broken internal links: ${brokenLinks} | Broken hash anchors: ${brokenAnchors}`);
 console.log(`Orphan pages: ${orphans.length}`);
 console.log(`Sitemap URLs: ${smUrls.length} | robots.txt: ${fs.existsSync(path.join(dist, 'robots.txt'))} | rss.xml: ${fs.existsSync(path.join(dist, 'rss.xml'))} | pagefind: ${fs.existsSync(path.join(dist, 'pagefind', 'pagefind.js'))}`);
+console.log(`CSV written: docs/seo/title-audit.csv (${auditRows.length} rows)`);
 console.log(`Total issues found: ${issues.length}`);
 
 if (issues.length) {
